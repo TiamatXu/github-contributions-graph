@@ -5,7 +5,7 @@ import { format, getDay } from 'date-fns'
 
 // --- Configuration ---
 const GITHUB_USERNAME = 'TiamatXu' // <<< 请替换为您的 GitHub 用户名
-const OUTPUT_FILE = join(process.cwd(), '.vitepress/contribution-data.json')
+const OUTPUT_FILE = join(process.cwd(), 'src/data/contribution-data.json')
 const M_IN_A_DAY = 1000 * 60 * 60 * 24 // Constant for milliseconds in a day
 
 // Mapping for contribution levels

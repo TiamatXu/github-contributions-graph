@@ -5,9 +5,9 @@
   "description": "A standalone GitHub contributions graph component.",
   "main": "index.js",
   "scripts": {
-    "dev": "vitepress dev",
-    "build": "pnpm run fetch-contributions && vitepress build",
-    "serve": "pnpm run build && vitepress serve",
+    "dev": "vite",
+    "build": "vue-tsc && vite build",
+    "preview": "vite preview",
     "fetch-contributions": "tsx src/scripts/fetch-contributions.ts"
   },
   "keywords": [
@@ -15,7 +15,7 @@
     "github",
     "contributions",
     "graph",
-    "vitepress"
+    "vite"
   ],
   "author": "TiamatXu",
   "license": "MIT",
@@ -25,12 +25,14 @@
   "devDependencies": {
     "@types/node": "^20.12.12",
     "@types/node-fetch": "^2.6.13",
+    "@vitejs/plugin-vue": "^5.0.4",
     "date-fns": "^3.6.0",
     "node-fetch": "^2.7.0",
     "prettier": "^3.2.5",
     "tsx": "^4.10.0",
     "typescript": "^5.4.5",
-    "vitepress": "^1.6.4"
+    "vite": "^5.2.11",
+    "vue-tsc": "^2.0.16"
   },
   "packageManager": "pnpm@10.27.0"
 }

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import contributionData from '../../contribution-data.json'
+import contributionData from '../data/contribution-data.json'
 
 // --- Type Definitions ---
 type ContributionLevel = 'NONE' | 'FIRST_QUARTILE' | 'SECOND_QUARTILE' | 'THIRD_QUARTILE' | 'FOURTH_QUARTILE'
@@ -272,9 +272,7 @@ html.dark .contribution-grid-wrapper::-webkit-scrollbar-thumb:hover {
 .contribution-grid-wrapper::-webkit-scrollbar-track-piece {
   background: transparent;
 }
-</style>
 
-<style scoped>
 /* 为组件内所有颜色相关属性添加过渡（color 与 background-color）*/
 .contribution-calendar * {
   transition:
@@ -283,7 +281,7 @@ html.dark .contribution-grid-wrapper::-webkit-scrollbar-thumb:hover {
 }
 
 .error-message {
-  color: var(--vt-c-text-1);
+  color: #ff4d4f;
   margin-top: 20px;
   font-size: 12px;
 }
@@ -307,6 +305,7 @@ html.dark .contribution-grid-wrapper::-webkit-scrollbar-thumb:hover {
   border-collapse: separate;
   border-spacing: 3px;
   min-width: max-content;
+  table-layout: auto;
 }
 
 .contribution-grid thead {
@@ -328,7 +327,7 @@ html.dark .contribution-grid-wrapper::-webkit-scrollbar-thumb:hover {
   position: sticky;
   left: 0;
   z-index: 1;
-  background-color: var(--vt-c-bg);
+  background-color: inherit;
 }
 
 .weekday-label {
@@ -343,8 +342,8 @@ html.dark .contribution-grid-wrapper::-webkit-scrollbar-thumb:hover {
 }
 
 .contribution-cell {
-  width: 14px;
-  height: 14px;
+  width: 14px !important;
+  height: 14px !important;
   background-color: var(--color-contrib-level-0);
   border-radius: 3px;
   outline: 2px solid transparent;
@@ -430,7 +429,7 @@ html.dark .contribution-grid .contribution-cell:not(.contribution-cell-empty):ho
 }
 
 .footer-link:hover {
-  color: var(--vt-c-green);
+  color: #42b883;
   text-decoration: underline;
 }
 
