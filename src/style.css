@@ -39,7 +39,7 @@ body {
 }
 
 #app {
-  max-width: 1000px;
+  max-width: 1065px;
   margin: 0 auto;
   padding: 4rem 2rem;
 }
@@ -55,6 +55,15 @@ h1 {
   background: linear-gradient(315deg, #42d392 25%, #647eff);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
+}
+
+@media (max-width: 768px) {
+  h1 {
+    font-size: 2rem;
+  }
+  #app {
+    padding: 2rem 1rem;
+  }
 }
 
 h2 {

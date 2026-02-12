@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import {ref, onMounted} from 'vue'
 import ContributionGraph from './components/ContributionGraph.vue'
 
 const isDark = ref(false)
@@ -37,7 +37,7 @@ onMounted(() => {
   <main>
     <section class="demo-section">
       <div class="card shadow-v">
-        <ContributionGraph githubUsername="TiamatXu" />
+        <ContributionGraph githubUsername="TiamatXu" :scale="1.0" />
       </div>
     </section>
 
@@ -66,7 +66,7 @@ onMounted(() => {
     <section id="getting-started">
       <h2>快速开始</h2>
       <p>按照以下步骤在本地运行此演示项目：</p>
-      
+
       <h3>1. 克隆并安装依赖</h3>
       <pre><code>git clone https://github.com/TiamatXu/github-contributions-graph.git
 cd github-contributions-graph
@@ -120,7 +120,7 @@ header {
 
 .card {
   background-color: var(--c-bg-soft);
-  padding: 2.5rem;
+  padding: 2.5rem 1rem;
   border-radius: 16px;
   border: 1px solid var(--c-border);
   width: 100%;
@@ -129,12 +129,18 @@ header {
   overflow: hidden;
 }
 
+@media (max-width: 768px) {
+  .card {
+    padding: 1.5rem 0.5rem;
+  }
+}
+
 .shadow-v {
-  box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
 }
 
 html.dark .shadow-v {
-  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
 }
 
 h3 {

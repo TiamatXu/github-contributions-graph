@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import {ref, computed} from 'vue'
 import contributionData from '../data/contribution-data.json'
 
 // --- Type Definitions ---
@@ -23,9 +23,19 @@ interface ContributionCalendar {
 }
 
 // --- Props ---
-defineProps<{
+const props = defineProps<{
   githubUsername: string
+  scale?: number
 }>()
+
+const scaleValue = computed(() => props.scale ?? 1)
+
+// Dynamic CSS variables based on scale
+const dynamicStyles = computed(() => ({
+  '--contrib-size': `${14 * scaleValue.value}px`,
+  '--contrib-gap': `${3 * scaleValue.value}px`,
+  '--contrib-font-size': `${Math.max(10, 12 * scaleValue.value)}px`
+}))
 
 // --- Component Logic ---
 const calendar = contributionData as ContributionCalendar
@@ -35,14 +45,14 @@ const calendarContainerRef = ref<HTMLDivElement | null>(null)
 // Tooltip state
 const showTooltip = ref(false)
 const tooltipContent = ref('')
-const tooltipPos = ref({ x: 0, y: 0 })
+const tooltipPos = ref({x: 0, y: 0})
 
 // Data transformation for table rendering (7 rows for days, N columns for weeks)
 const grid = computed(() => {
   if (calendar.error || !calendar.weeks) return []
   const numWeeks = calendar.weeks.length
   // Initialize a 7xN grid with nulls
-  const grid: (ContributionDay | null)[][] = Array.from({ length: 7 }, () => Array(numWeeks).fill(null))
+  const grid: (ContributionDay | null)[][] = Array.from({length: 7}, () => Array(numWeeks).fill(null))
 
   calendar.weeks.forEach((week, weekIndex) => {
     week.contributionDays.forEach((day) => {
@@ -88,7 +98,7 @@ const monthsWithColspan = computed(() => {
     const next = months.value[i + 1]
     const colspan = next ? next.weekIndex - current.weekIndex : weeksCount - current.weekIndex
     if (colspan > 0) {
-      spans.push({ name: colspan > 1 ? current.name : '', colspan })
+      spans.push({name: colspan > 1 ? current.name : '', colspan})
     }
   }
   return spans
@@ -122,14 +132,10 @@ const handleMouseOver = (event: MouseEvent, day: ContributionDay) => {
   showTooltip.value = true
   tooltipContent.value = getTooltipText(day)
 
-  if (!calendarContainerRef.value) return
-
-  const calendarRect = calendarContainerRef.value.getBoundingClientRect()
   const cellRect = (event.target as HTMLElement).getBoundingClientRect()
-
   tooltipPos.value = {
-    x: cellRect.left - calendarRect.left + cellRect.width / 2,
-    y: cellRect.top - calendarRect.top
+    x: cellRect.left + cellRect.width / 2,
+    y: cellRect.top
   }
 }
 
@@ -140,72 +146,147 @@ const handleMouseOut = () => {
 
 <template>
   <div v-if="calendar.error" class="error-message">
-    获取贡献数据失败: {{ calendar.error }} <br />请确保 `CONTRIBUTIONS_TOKEN` 已正确配置，且 GitHub 用户名 `{{
+    获取贡献数据失败: {{ calendar.error }} <br/>请确保 `CONTRIBUTIONS_TOKEN` 已正确配置，且 GitHub 用户名 `{{
       githubUsername
     }}` 正确。
   </div>
 
-  <div v-else class="contribution-calendar" ref="calendarContainerRef">
-    <div class="contribution-grid-wrapper">
-      <table class="contribution-grid" @mouseleave="handleMouseOut">
-        <thead>
-          <tr>
-            <th class="weekday-spacer"></th>
-            <th v-for="month in monthsWithColspan" :key="month.name" :colspan="month.colspan" class="month-header">
-              {{ month.name }}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="(row, dayIndex) in grid" :key="dayIndex">
-            <th class="weekday-label">{{ weekdayLabels[dayIndex] }}</th>
-            <td
-              v-for="(day, weekIndex) in row"
-              :key="weekIndex"
-              :class="['contribution-cell', day ? getLevelClass(day.contributionLevel) : 'contribution-cell-empty']"
-              @mouseenter="day ? handleMouseOver($event, day) : undefined"
-              @mouseleave="day ? handleMouseOut : undefined"
-            >
-              <a
-                v-if="day"
-                :href="`https://github.com/${githubUsername}?tab=overview&from=${day.date}&to=${day.date}`"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="cell-link"
-              >
-                <span class="sr-only">{{ getTooltipText(day) }}</span>
-              </a>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+  <div v-else class="contribution-container-wrapper">
 
-    <div class="calendar-footer">
-      <a class="footer-link" href="https://github.com/TiamatXu" target="_blank" rel="noopener noreferrer">
-        Learn how to achieve the same effect. (Not configured)
-      </a>
-      <div class="legend">
-        <span class="legend-label">Less</span>
-        <ul class="legend-colors">
-          <li data-level="0" :class="['contribution-cell', 'contrib-level-0']"></li>
-          <li data-level="1" :class="['contribution-cell', 'contrib-level-1']"></li>
-          <li data-level="2" :class="['contribution-cell', 'contrib-level-2']"></li>
-          <li data-level="3" :class="['contribution-cell', 'contrib-level-3']"></li>
-          <li data-level="4" :class="['contribution-cell', 'contrib-level-4']"></li>
-        </ul>
-        <span class="legend-label">More</span>
+    <div class="contribution-container" :style="dynamicStyles">
+
+      <div class="contribution-calendar" ref="calendarContainerRef">
+
+        <div class="contribution-grid-wrapper">
+
+          <table class="contribution-grid" @mouseleave="handleMouseOut">
+
+            <thead>
+
+            <tr>
+
+              <th class="weekday-spacer"></th>
+
+              <th v-for="month in monthsWithColspan" :key="month.name" :colspan="month.colspan" class="month-header">
+
+                {{ month.name }}
+
+              </th>
+
+            </tr>
+
+            </thead>
+
+            <tbody>
+
+            <tr v-for="(row, dayIndex) in grid" :key="dayIndex">
+
+              <th class="weekday-label">{{ weekdayLabels[dayIndex] }}</th>
+
+              <td
+
+                  v-for="(day, weekIndex) in row"
+
+                  :key="weekIndex"
+
+                  :class="['contribution-cell', day ? getLevelClass(day.contributionLevel) : 'contribution-cell-empty']"
+
+                  @mouseenter="day ? handleMouseOver($event, day) : undefined"
+
+                  @mouseleave="day ? handleMouseOut : undefined"
+
+              >
+
+                <a
+
+                    v-if="day"
+
+                    :href="`https://github.com/${githubUsername}?tab=overview&from=${day.date}&to=${day.date}`"
+
+                    target="_blank"
+
+                    rel="noopener noreferrer"
+
+                    class="cell-link"
+
+                >
+
+                  <span class="sr-only">{{ getTooltipText(day) }}</span>
+
+                </a>
+
+              </td>
+
+            </tr>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+
+        <div class="calendar-footer">
+
+          <a class="footer-link" href="https://github.com/TiamatXu" target="_blank" rel="noopener noreferrer">
+
+            Learn how to achieve the same effect. (Not configured)
+
+          </a>
+
+          <div class="legend">
+
+            <span class="legend-label">Less</span>
+
+            <ul class="legend-colors">
+
+              <li data-level="0" :class="['contribution-cell', 'contrib-level-0']"></li>
+
+              <li data-level="1" :class="['contribution-cell', 'contrib-level-1']"></li>
+
+              <li data-level="2" :class="['contribution-cell', 'contrib-level-2']"></li>
+
+              <li data-level="3" :class="['contribution-cell', 'contrib-level-3']"></li>
+
+              <li data-level="4" :class="['contribution-cell', 'contrib-level-4']"></li>
+
+            </ul>
+
+            <span class="legend-label">More</span>
+
+          </div>
+
+        </div>
+
       </div>
-    </div>
-    <!-- Tooltip -->
-    <div
-      v-if="showTooltip"
-      class="contribution-tooltip"
-      :style="{ left: tooltipPos.x + 'px', top: tooltipPos.y + 'px' }"
-    >
-      {{ tooltipContent }}
-    </div>
-  </div>
+
+        </div>
+
+        <!-- Tooltip is now teleported to body to ensure it's on the absolute top layer -->
+
+        <Teleport to="body">
+
+          <div
+
+              v-if="showTooltip"
+
+              class="contribution-tooltip"
+
+              :style="{ left: tooltipPos.x + 'px', top: tooltipPos.y + 'px' }"
+
+          >
+
+            {{ tooltipContent }}
+
+          </div>
+
+        </Teleport>
+
+      </div>
+
+    
+
+
 </template>
 
 <style>
@@ -233,6 +314,8 @@ html.dark {
 }
 
 .contribution-grid-wrapper {
+  overflow-x: auto;
+  overflow-y: hidden;
   scrollbar-width: thin;
   scrollbar-color: rgba(61, 68, 77, 0.5) transparent;
 }
@@ -275,9 +358,7 @@ html.dark .contribution-grid-wrapper::-webkit-scrollbar-thumb:hover {
 
 /* 为组件内所有颜色相关属性添加过渡（color 与 background-color）*/
 .contribution-calendar * {
-  transition:
-    color 0.5s,
-    background-color 0.5s;
+  transition: color 0.5s, background-color 0.5s;
 }
 
 .error-message {
@@ -286,40 +367,52 @@ html.dark .contribution-grid-wrapper::-webkit-scrollbar-thumb:hover {
   font-size: 12px;
 }
 
+.contribution-container-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.contribution-container {
+  width: 100%;
+  padding: 10px 0;
+}
+
 .contribution-calendar {
-  display: inline-flex;
+  display: flex;
   flex-direction: column;
-  align-items: stretch;
-  font-family:
-    -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
-  max-width: 100%;
-  box-sizing: border-box;
+  margin: 0 auto;
+  max-width: 100%; /* 限制整体宽度不超出卡片容器 */
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
   position: relative;
 }
 
 .contribution-grid-wrapper {
-  overflow-x: auto;
+  overflow-x: auto; /* 仅让表格部分滚动 */
+  width: 100%;
+  padding-bottom: 5px; /* 为滚动条留出一点空间 */
 }
 
 .contribution-grid {
   border-collapse: separate;
-  border-spacing: 3px;
-  min-width: max-content;
-  table-layout: auto;
+  border-spacing: var(--contrib-gap);
+  table-layout: fixed;
+  width: max-content; /* 确保表格能撑开滚动区域 */
 }
 
 .contribution-grid thead {
-  font-size: 12px;
+  font-size: var(--contrib-font-size);
   color: var(--color-contrib-text);
-  position: relative;
-  top: 5px;
 }
 
 .month-header {
   font-weight: normal;
   text-align: left;
-  padding-bottom: 0;
+  padding-bottom: 2px;
   white-space: nowrap;
+}
+
+.weekday-spacer {
+  display: table-cell;
 }
 
 .weekday-spacer,
@@ -327,7 +420,8 @@ html.dark .contribution-grid-wrapper::-webkit-scrollbar-thumb:hover {
   position: sticky;
   left: 0;
   z-index: 1;
-  background-color: inherit;
+  background-color: var(--c-bg-soft);
+  transition: background-color 0s;
 }
 
 .weekday-label {
@@ -341,20 +435,28 @@ html.dark .contribution-grid-wrapper::-webkit-scrollbar-thumb:hover {
   box-sizing: border-box;
 }
 
+.weekday-label {
+  font-size: var(--contrib-font-size);
+  color: var(--color-contrib-text);
+  font-weight: normal;
+  text-align: left;
+  white-space: nowrap;
+  line-height: var(--contrib-size);
+}
+
 .contribution-cell {
-  width: 14px !important;
-  height: 14px !important;
+  width: var(--contrib-size) !important;
+  height: var(--contrib-size) !important;
   background-color: var(--color-contrib-level-0);
   border-radius: 3px;
-  outline: 2px solid transparent;
 }
 
 .contribution-grid .contribution-cell:not(.contribution-cell-empty):hover {
-  outline-color: rgba(0, 0, 0, 0.2);
+  outline: 2px solid rgba(0, 0, 0, 0.2);
 }
 
 html.dark .contribution-grid .contribution-cell:not(.contribution-cell-empty):hover {
-  outline-color: rgba(255, 255, 255, 0.4);
+  outline: 2px solid rgba(255, 255, 255, 0.4);
 }
 
 .contribution-cell.contribution-cell-empty {
@@ -418,8 +520,8 @@ html.dark .contribution-grid .contribution-cell:not(.contribution-cell-empty):ho
 }
 
 .legend-colors li {
-  width: 14px;
-  height: 14px;
+  width: var(--contrib-size);
+  height: var(--contrib-size);
 }
 
 .footer-link {
@@ -446,17 +548,18 @@ html.dark .contribution-grid .contribution-cell:not(.contribution-cell-empty):ho
 }
 
 .contribution-tooltip {
-  position: absolute;
+  position: fixed;
   padding: 8px 12px;
   background-color: #3d444d;
   color: white;
   border-radius: 6px;
   font-size: 12px;
   pointer-events: none;
-  z-index: 1000;
+  z-index: 99999;
   white-space: nowrap;
-  transform: translateX(-50%) translateY(-100%) translateY(-8px); /* Adjusted for positioning above */
+  transform: translateX(-50%) translateY(-100%) translateY(-8px);
   box-sizing: border-box;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
 .contribution-tooltip::after {
